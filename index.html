@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Field notes</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f5f5f4;
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6b67;
+    --text-tertiary: #9e9e9a;
+    --border: rgba(0,0,0,0.12);
+    --border-med: rgba(0,0,0,0.22);
+    --success: #1D9E75;
+    --danger: #E24B4A;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg-secondary: #2a2a28;
+      --text-primary: #f0ede8;
+      --text-secondary: #a8a8a4;
+      --text-tertiary: #6b6b67;
+      --border: rgba(255,255,255,0.1);
+      --border-med: rgba(255,255,255,0.2);
+    }
+  }
+
+  body { font-family: var(--font); background: var(--bg-secondary); color: var(--text-primary); min-height: 100vh; }
+
+  .wrap { max-width: 520px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+  /* ── header ── */
+  .header { margin-bottom: 1rem; position: relative; }
+  .header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .header h1 { font-size: 20px; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; line-height: 1.3; flex: 1; }
+  .edit-header-btn { flex-shrink: 0; background: none; border: none; cursor: pointer; padding: 2px; color: var(--text-tertiary); margin-top: 2px; }
+  .edit-header-btn:active { color: var(--text-primary); }
+  .header-meta { font-size: 13px; color: var(--text-secondary); margin-bottom: 2px; }
+  .w3w-link { font-size: 12px; color: #e11d48; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
+  .w3w-link:active { opacity: 0.7; }
+  .w3w-none { font-size: 12px; color: var(--text-tertiary); }
+
+  /* edit panel */
+  .edit-panel { background: var(--bg); border: 1px solid var(--border-med); border-radius: var(--radius-lg); padding: 14px; margin-top: 10px; display: none; }
+  .edit-panel.open { display: block; }
+  .edit-panel label { font-size: 11px; font-weight: 500; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 4px; margin-top: 12px; }
+  .edit-panel label:first-child { margin-top: 0; }
+  .edit-panel input { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 9px 11px; font-size: 14px; font-family: var(--font); background: var(--bg-secondary); color: var(--text-primary); -webkit-appearance: none; }
+  .edit-panel input:focus { outline: none; border-color: var(--border-med); }
+  .edit-panel input::placeholder { color: var(--text-tertiary); }
+  .save-header-btn { margin-top: 12px; width: 100%; padding: 10px; background: var(--text-primary); color: var(--bg); border: none; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; font-family: var(--font); cursor: pointer; }
+  .save-header-btn:active { opacity: 0.8; }
+
+  /* ── tabs ── */
+  .tabs-row { display: flex; align-items: center; gap: 6px; margin-bottom: 1rem; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; flex: 1; padding-bottom: 2px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex-shrink: 0; padding: 8px 13px; border-radius: var(--radius-md); border: 1px solid var(--border-med); font-size: 13px; font-weight: 500; cursor: pointer; background: var(--bg); color: var(--text-secondary); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s; }
+  .tab.active { background: var(--text-primary); color: var(--bg); border-color: var(--text-primary); }
+  .tab .badge { display: inline-block; margin-left: 4px; font-size: 11px; font-weight: 400; opacity: 0.65; }
+  .add-tab-btn { flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--radius-md); border: 1px dashed var(--border-med); background: none; color: var(--text-tertiary); cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+  .add-tab-btn:active { color: var(--text-primary); }
+
+  /* tab edit row */
+  .tab-edit-row { display: none; background: var(--bg); border: 1px solid var(--border-med); border-radius: var(--radius-lg); padding: 12px; margin-bottom: 1rem; gap: 8px; align-items: center; }
+  .tab-edit-row.open { display: flex; }
+  .tab-edit-row input { flex: 1; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 10px; font-size: 14px; font-family: var(--font); background: var(--bg-secondary); color: var(--text-primary); -webkit-appearance: none; }
+  .tab-edit-row input:focus { outline: none; border-color: var(--border-med); }
+  .tab-edit-row button { padding: 8px 13px; border-radius: var(--radius-md); border: 1px solid var(--border-med); background: var(--bg); font-size: 13px; font-family: var(--font); color: var(--text-primary); cursor: pointer; white-space: nowrap; }
+  .tab-del-btn { color: var(--danger) !important; border-color: var(--danger) !important; }
+
+  /* ── progress ── */
+  .prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  .prog-bg { flex: 1; height: 5px; background: var(--border); border-radius: 99px; }
+  .prog-fill { height: 5px; border-radius: 99px; background: var(--success); transition: width 0.3s; }
+  .prog-txt { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+
+  /* ── items ── */
+  .item { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 8px; overflow: hidden; }
+  .item.done { border-color: var(--success); }
+  .item-header { display: flex; align-items: flex-start; gap: 10px; padding: 13px 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .cb { width: 22px; height: 22px; min-width: 22px; border: 2px solid var(--border-med); border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all 0.15s; }
+  .item.done .cb { background: var(--success); border-color: var(--success); }
+  .ck { display: none; width: 13px; height: 13px; stroke: #fff; stroke-width: 2.5; fill: none; }
+  .item.done .ck { display: block; }
+  .item-label { font-size: 14px; font-weight: 500; color: var(--text-primary); flex: 1; line-height: 1.45; }
+  .item.done .item-label { text-decoration: line-through; color: var(--text-secondary); }
+  .chev { width: 18px; height: 18px; stroke: var(--text-tertiary); stroke-width: 2; fill: none; flex-shrink: 0; margin-top: 2px; transition: transform 0.2s; }
+  .item.open .chev { transform: rotate(180deg); }
+  .item-body { display: none; padding: 0 12px 12px 44px; }
+  .item.open .item-body { display: block; }
+  .sub-items { margin-bottom: 8px; }
+  .sub-item { display: flex; align-items: flex-start; gap: 6px; padding: 3px 0; font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+  .sub-item::before { content: '↳'; color: var(--text-tertiary); flex-shrink: 0; }
+  .notes-label { font-size: 11px; font-weight: 500; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px; }
+  textarea { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 9px 10px; font-size: 13px; font-family: var(--font); color: var(--text-primary); background: var(--bg-secondary); resize: none; min-height: 68px; line-height: 1.5; -webkit-appearance: none; }
+  textarea:focus { outline: none; border-color: var(--border-med); }
+  textarea::placeholder { color: var(--text-tertiary); }
+  .del-btn { margin-top: 7px; font-size: 12px; color: var(--text-tertiary); background: none; border: none; cursor: pointer; padding: 0; font-family: var(--font); display: flex; align-items: center; gap: 4px; }
+  .del-btn:active { color: var(--danger); }
+
+  /* ── add item ── */
+  .add-row { display: flex; gap: 8px; margin-top: 1rem; }
+  .add-row input { flex: 1; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; font-size: 14px; font-family: var(--font); background: var(--bg); color: var(--text-primary); -webkit-appearance: none; }
+  .add-row input:focus { outline: none; border-color: var(--border-med); }
+  .add-row input::placeholder { color: var(--text-tertiary); }
+  .add-btn { padding: 10px 15px; background: var(--bg); border: 1px solid var(--border-med); border-radius: var(--radius-md); font-size: 14px; color: var(--text-primary); cursor: pointer; font-family: var(--font); font-weight: 500; -webkit-tap-highlight-color: transparent; }
+  .add-btn:active { opacity: 0.7; }
+
+  /* ── export / reset ── */
+  .export-btn { width: 100%; margin-top: 0.75rem; padding: 11px; background: var(--bg); border: 1px solid var(--border-med); border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-primary); cursor: pointer; font-family: var(--font); display: flex; align-items: center; justify-content: center; gap: 7px; -webkit-tap-highlight-color: transparent; }
+  .export-btn:active { opacity: 0.7; }
+  .reset-btn { display: block; margin: 1rem auto 0; font-size: 12px; color: var(--text-tertiary); background: none; border: none; cursor: pointer; text-decoration: underline; font-family: var(--font); }
+
+  .empty-state { text-align: center; padding: 2rem 1rem; color: var(--text-tertiary); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- header -->
+  <div class="header">
+    <div class="header-row">
+      <div style="flex:1">
+        <h1 id="site-title">Site visit</h1>
+        <p class="header-meta" id="date-el"></p>
+        <span id="w3w-display"></span>
+      </div>
+      <button class="edit-header-btn" onclick="toggleEditPanel()" aria-label="Edit site details">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </div>
+    <div class="edit-panel" id="edit-panel">
+      <label>Site name</label>
+      <input id="ep-title" type="text" placeholder="e.g. Penwhapple WTW" />
+      <label>What3Words location</label>
+      <input id="ep-w3w" type="text" placeholder="e.g. wordplay.reef.kicked" />
+      <button class="save-header-btn" onclick="saveHeader()">Save</button>
+    </div>
+  </div>
+
+  <!-- tabs -->
+  <div class="tabs-row">
+    <div class="tabs" id="tabs"></div>
+    <button class="add-tab-btn" onclick="promptNewTab()" aria-label="Add category tab">+</button>
+  </div>
+  <div class="tab-edit-row" id="tab-edit-row">
+    <input id="tab-rename-input" type="text" placeholder="Category name..." />
+    <button onclick="saveTabRename()">Save</button>
+    <button class="tab-del-btn" onclick="deleteActiveTab()">Delete</button>
+  </div>
+
+  <!-- progress -->
+  <div class="prog-row">
+    <div class="prog-bg"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <span class="prog-txt" id="prog-txt">0 / 0</span>
+  </div>
+
+  <!-- list -->
+  <div id="list"></div>
+
+  <!-- add item -->
+  <div class="add-row">
+    <input id="new-input" type="text" placeholder="Add action item..." />
+    <button class="add-btn" onclick="addItem()">+ Add</button>
+  </div>
+
+  <!-- export -->
+  <button class="export-btn" onclick="exportNotes()">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Export notes as text file
+  </button>
+  <button class="export-btn" onclick="emailDraft()" style="margin-top:8px;">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
+    Send notes as email draft
+  </button>
+  <button class="reset-btn" onclick="resetAll()">Reset all checks &amp; notes</button>
+
+</div>
+<script>
+// ── persistent meta ──
+function loadMeta() {
+  try { const d = localStorage.getItem('fn_meta'); return d ? JSON.parse(d) : {}; } catch(e) { return {}; }
+}
+function saveMeta() {
+  try { localStorage.setItem('fn_meta', JSON.stringify(meta)); } catch(e) {}
+}
+let meta = loadMeta();
+if (!meta.title) meta.title = 'Site visit';
+if (!meta.w3w) meta.w3w = '';
+
+// ── tabs ──
+function loadTabs() {
+  try { const d = localStorage.getItem('fn_tabs'); return d ? JSON.parse(d) : null; } catch(e) { return null; }
+}
+function saveTabs() {
+  try { localStorage.setItem('fn_tabs', JSON.stringify(TABS)); } catch(e) {}
+}
+let TABS = loadTabs() || [
+  { id: 'general', label: 'General', items: [] }
+];
+
+// ── item state ──
+function loadState() {
+  try { const d = localStorage.getItem('fn_state'); return d ? JSON.parse(d) : {}; } catch(e) { return {}; }
+}
+function saveState() {
+  try { localStorage.setItem('fn_state', JSON.stringify(state)); } catch(e) {}
+}
+let state = loadState();
+function getItem(tabId, itemId) {
+  if (!state[tabId]) state[tabId] = {};
+  if (!state[tabId][itemId]) state[tabId][itemId] = { done: false, note: '', open: false };
+  return state[tabId][itemId];
+}
+
+let activeTab = 0;
+let tabEditOpen = false;
+
+// ── date ──
+document.getElementById('date-el').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+// ── svg helpers ──
+function chevSVG() { return '<svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>'; }
+function checkSVG() { return '<svg class="ck" viewBox="0 0 14 14"><polyline points="2,7 6,11 12,3"/></svg>'; }
+
+// ── header ──
+function renderHeader() {
+  document.title = (meta.title || 'Site visit') + ' — Field notes';
+  document.getElementById('site-title').textContent = meta.title || 'Site visit';
+  const w3wEl = document.getElementById('w3w-display');
+  if (meta.w3w && meta.w3w.trim()) {
+    const slug = meta.w3w.trim().replace(/^\/+/, '');
+    w3wEl.innerHTML = '<a class="w3w-link" href="https://what3words.com/' + slug + '" target="_blank">'
+      + '<svg width="12" height="12" viewBox="0 0 24 24" fill="#e11d48" style="flex-shrink:0"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>'
+      + '///' + slug + '</a>';
+  } else {
+    w3wEl.innerHTML = '';
+  }
+}
+function toggleEditPanel() {
+  const p = document.getElementById('edit-panel');
+  const isOpen = p.classList.contains('open');
+  if (!isOpen) {
+    document.getElementById('ep-title').value = meta.title || '';
+    document.getElementById('ep-w3w').value = meta.w3w || '';
+  }
+  p.classList.toggle('open');
+}
+function saveHeader() {
+  meta.title = document.getElementById('ep-title').value.trim() || 'Site visit';
+  meta.w3w = document.getElementById('ep-w3w').value.trim().replace(/^\/+/, '');
+  saveMeta();
+  document.getElementById('edit-panel').classList.remove('open');
+  renderHeader();
+}
+
+// ── tabs ──
+function renderTabs() {
+  const el = document.getElementById('tabs');
+  el.innerHTML = '';
+  TABS.forEach((t, idx) => {
+    const tabDone = t.items.filter(i => getItem(t.id, i.id).done).length;
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (idx === activeTab ? ' active' : '');
+    btn.innerHTML = t.label + '<span class="badge">' + tabDone + '/' + t.items.length + '</span>';
+    btn.onclick = () => {
+      if (idx === activeTab) {
+        tabEditOpen = !tabEditOpen;
+      } else {
+        activeTab = idx;
+        tabEditOpen = false;
+      }
+      render();
+    };
+    el.appendChild(btn);
+  });
+  const row = document.getElementById('tab-edit-row');
+  if (tabEditOpen && TABS[activeTab]) {
+    row.classList.add('open');
+    document.getElementById('tab-rename-input').value = TABS[activeTab].label;
+  } else {
+    row.classList.remove('open');
+  }
+}
+function promptNewTab() {
+  const name = prompt('New category name:');
+  if (!name || !name.trim()) return;
+  const id = 'tab_' + Date.now();
+  TABS.push({ id, label: name.trim(), items: [] });
+  activeTab = TABS.length - 1;
+  tabEditOpen = false;
+  saveTabs();
+  render();
+}
+function saveTabRename() {
+  const val = document.getElementById('tab-rename-input').value.trim();
+  if (!val) return;
+  TABS[activeTab].label = val;
+  tabEditOpen = false;
+  saveTabs();
+  render();
+}
+function deleteActiveTab() {
+  if (TABS.length <= 1) { alert('You need at least one category.'); return; }
+  if (!confirm('Delete this category and all its items?')) return;
+  const tabId = TABS[activeTab].id;
+  TABS.splice(activeTab, 1);
+  if (state[tabId]) delete state[tabId];
+  activeTab = Math.max(0, activeTab - 1);
+  tabEditOpen = false;
+  saveTabs();
+  saveState();
+  render();
+}
+
+// ── progress ──
+function allItems() {
+  let arr = [];
+  TABS.forEach(t => t.items.forEach(i => arr.push({ tabId: t.id, itemId: i.id })));
+  return arr;
+}
+function countDone() {
+  const all = allItems();
+  return { done: all.filter(x => getItem(x.tabId, x.itemId).done).length, total: all.length };
+}
+function renderProgress() {
+  const { done, total } = countDone();
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-txt').textContent = done + ' / ' + total;
+}
+
+// ── list ──
+function renderList() {
+  const el = document.getElementById('list');
+  el.innerHTML = '';
+  const tab = TABS[activeTab];
+  if (!tab) return;
+  if (!tab.items.length) {
+    el.innerHTML = '<div class="empty-state">No items yet — add one below</div>';
+    return;
+  }
+  tab.items.forEach(item => {
+    const s = getItem(tab.id, item.id);
+    const div = document.createElement('div');
+    div.className = 'item' + (s.done ? ' done' : '') + (s.open ? ' open' : '');
+    let subsHtml = '';
+    if (item.subs && item.subs.length) {
+      subsHtml = '<div class="sub-items">' + item.subs.map(sub => '<div class="sub-item">' + sub + '</div>').join('') + '</div>';
+    }
+    div.innerHTML = `
+      <div class="item-header" onclick="toggleOpen('${tab.id}',${item.id})">
+        <div class="cb" onclick="toggleDone(event,'${tab.id}',${item.id})">${checkSVG()}</div>
+        <span class="item-label">${item.label}</span>
+        ${chevSVG()}
+      </div>
+      <div class="item-body">
+        ${subsHtml}
+        <div class="notes-label">Notes</div>
+        <textarea placeholder="Tap to add notes..." oninput="saveNote('${tab.id}',${item.id},this.value)">${s.note}</textarea>
+        <button class="del-btn" onclick="deleteItem('${tab.id}',${item.id})">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          Remove item
+        </button>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function render() {
+  renderHeader();
+  renderTabs();
+  renderProgress();
+  renderList();
+}
+
+// ── interactions ──
+function toggleDone(e, tabId, itemId) {
+  e.stopPropagation();
+  const s = getItem(tabId, itemId);
+  s.done = !s.done;
+  saveState();
+  render();
+}
+function toggleOpen(tabId, itemId) {
+  const s = getItem(tabId, itemId);
+  s.open = !s.open;
+  saveState();
+  render();
+}
+function saveNote(tabId, itemId, val) {
+  getItem(tabId, itemId).note = val;
+  saveState();
+}
+function deleteItem(tabId, itemId) {
+  const tab = TABS.find(t => t.id === tabId);
+  if (!tab) return;
+  tab.items = tab.items.filter(i => i.id !== itemId);
+  if (state[tabId]) delete state[tabId][itemId];
+  saveTabs();
+  saveState();
+  render();
+}
+function addItem() {
+  const inp = document.getElementById('new-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  const tab = TABS[activeTab];
+  tab.items.push({ id: Date.now(), label: val });
+  inp.value = '';
+  saveTabs();
+  render();
+}
+
+// ── export helpers ──
+function buildNoteLines() {
+  const date = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const { done, total } = countDone();
+  const w3w = meta.w3w ? '///' + meta.w3w : '';
+  let lines = [];
+  lines.push((meta.title || 'Site visit').toUpperCase() + ' — FIELD NOTES');
+  lines.push(date);
+  if (w3w) lines.push('Location: ' + w3w);
+  lines.push('Progress: ' + done + ' / ' + total + ' items complete');
+  lines.push('');
+  TABS.forEach(tab => {
+    lines.push('═══════════════════════════════');
+    lines.push(tab.label.toUpperCase());
+    lines.push('═══════════════════════════════');
+    tab.items.forEach(item => {
+      const s = getItem(tab.id, item.id);
+      lines.push('');
+      lines.push((s.done ? '[x]' : '[ ]') + ' ' + item.label);
+      if (item.subs && item.subs.length) item.subs.forEach(sub => lines.push('     ↳ ' + sub));
+      if (s.note && s.note.trim()) lines.push('     Notes: ' + s.note.trim().replace(/\n/g, '\n     '));
+    });
+    lines.push('');
+  });
+  return lines;
+}
+function exportNotes() {
+  const lines = buildNoteLines();
+  const slug = (meta.title || 'site_visit').replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '');
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = slug + '_notes.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function emailDraft() {
+  const lines = buildNoteLines();
+  const date = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const subject = encodeURIComponent((meta.title || 'Site visit') + ' — Field notes (' + date + ')');
+  const body = encodeURIComponent(lines.join('\n'));
+  window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
+}
+
+// ── reset ──
+function resetAll() {
+  if (confirm('Reset all check marks and notes? (Items and categories will be kept)')) {
+    state = {};
+    saveState();
+    render();
+  }
+}
+
+document.getElementById('new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+render();
+</script>
+</body>
+</html>
